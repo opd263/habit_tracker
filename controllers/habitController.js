@@ -1,4 +1,4 @@
-import Habit from "../models/Habit";
+import Habit from "../models/Habit.js";
 // @desc    Create a new habit
 // @route   POST /api/habits
 // @access  Private
