@@ -1,8 +1,47 @@
+# Dependencies
+node_modules/
+
+# Environment variables
 .env
-/node_modules
-/dist
-/build
-/coverage
-.DS_Store
+.env.*
+!.env.example
+
+# Logs
+logs
 *.log
-*.env
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Runtime files
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage
+coverage/
+
+# Build files
+dist/
+build/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE/editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporary files
+tmp/
+temp/
+
+# Cache
+.cache/
+
+# Optional: ignore uploads (if you store files locally)
+uploads/
