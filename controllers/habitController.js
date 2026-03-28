@@ -36,42 +36,61 @@ export const getHabits = async (req, res) => {
 // @route   PUT /api/habits/:id
 // @access  Private
 export const updateHabit = async (req, res) => {
-    try {
-        const habit = await Habit.findById(req.params.id);
+  try {
+    const habit = await Habit.findById(req.params.id);
 
-        if (!habit) {
-            return res.status(404).json({ message: "Habit not found" });
-        }
-
-        if (habit.userId.toString() !== req.user._id.toString()) {
-            return res.status(403).json({ message: "Not authorized" });
-        }
-
-        habit.completed = true;
-        await habit.save();
-        res.json(habit);
-    } catch (error) {
-        res.status(500).json({ message: "Server error" });
+    if (!habit) {
+      return res.status(404).json({ message: "Habit not found" });
     }
+
+    if (!req.user || habit.userId.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: "Not authorized" });
+    }
+
+    const today = new Date().toISOString().split("T")[0];
+
+    // Normalize existing dates
+    const dates = (habit.completedDates || []).map(
+      (d) => new Date(d).toISOString().split("T")[0]
+    );
+
+    // Prevent duplicate entry for same day
+    if (!dates.includes(today)) {
+      habit.completedDates.push(new Date());
+    }
+
+    await habit.save();
+
+    res.json(habit);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error" });
+  }
 };
 
 // @desc    Delete a habit
 // @route   DELETE /api/habits/:id
 // @access  Private
 export const deleteHabit = async (req, res) => {
-    try {
-        const habit = await Habit.findById(req.params.id);
-        if (!habit) {
-            return res.status(404).json({ message: "Habit not found" });
-        }
-        if (habit.userId.toString() !== req.user._id.toString()) {
-            return res.status(403).json({ message: "Not authorized" });
-        }
-        await habit.remove();
-        res.json({ message: "Habit removed" });
-    } catch (error) {
-        res.status(500).json({ message: "Server error" });
+  try {
+    const habit = await Habit.findById(req.params.id);
+
+    if (!habit) {
+      return res.status(404).json({ message: "Habit not found" });
     }
+
+    if (!req.user || habit.userId.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: "Not authorized" });
+    }
+
+    await Habit.findByIdAndDelete(req.params.id);
+
+    res.json({ message: "Habit removed" });
+
+  } catch (error) {
+    console.error(error); // helpful for debugging
+    res.status(500).json({ message: "Server error" });
+  }
 };
 
 export default {

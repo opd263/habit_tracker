@@ -10,11 +10,10 @@ const habitSchema = new mongoose.Schema({
     ref: "User",
     required: true
   },
-  compltedDates: [
-    {
-      type: Date,
-    },
-  ],
+  completedDates: {
+  type: [Date],
+  default: [],
+},
 },
  { 
     timestamps: true 
